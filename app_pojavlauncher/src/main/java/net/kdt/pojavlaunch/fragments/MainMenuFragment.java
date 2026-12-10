@@ -9,6 +9,9 @@ import static net.kdt.pojavlaunch.Tools.runOnUiThread;
 import static net.kdt.pojavlaunch.Tools.shareLog;
 
 import android.app.Dialog;
+import android.app.ActivityManager;
+import android.os.Build;
+import android.util.DisplayMetrics;
 import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
@@ -60,6 +63,9 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
+        Button mOptimizationButton = view.findViewById(R.id.device_optimization_button);
+        mOptimizationButton.setOnClickListener(v -> showA2XDeviceOptimization());
+
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
@@ -105,6 +111,76 @@ public class MainMenuFragment extends Fragment {
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+    }
+
+
+    private void showA2XDeviceOptimization() {
+        android.content.Context context = requireContext();
+
+        int totalRam = Tools.getTotalDeviceMemory(context);
+
+        ActivityManager.MemoryInfo memoryInfo = new ActivityManager.MemoryInfo();
+        ActivityManager activityManager =
+                (ActivityManager) context.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+        activityManager.getMemoryInfo(memoryInfo);
+
+        int availableRam = (int) (memoryInfo.availMem / (1024 * 1024));
+        int cpuCores = Runtime.getRuntime().availableProcessors();
+
+        int recommendedRam;
+        if (totalRam < 1024) recommendedRam = 296;
+        else if (totalRam < 1536) recommendedRam = 448;
+        else if (totalRam < 2048) recommendedRam = 656;
+        else if (Build.SUPPORTED_64_BIT_ABIS.length == 0) recommendedRam = 696;
+        else if (totalRam < 3064) recommendedRam = 936;
+        else if (totalRam < 4096) recommendedRam = 1024;
+        else if (totalRam < 6144) recommendedRam = 1144;
+        else recommendedRam = 1536;
+
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
+        int targetSide = totalRam >= 6144 && cpuCores >= 8 ? 1080 : 720;
+
+        int resolution = 100;
+        if (minSide > targetSide) {
+            float ratio = 100f * targetSide / minSide;
+            int increment = context.getResources().getInteger(
+                    R.integer.resolution_seekbar_increment);
+            resolution = (int) (Math.ceil(ratio / increment) * increment);
+            resolution = Math.max(25, Math.min(100, resolution));
+        }
+
+        String details =
+                "DEVICE ANALYSIS\\n\\n" +
+                "Total RAM: " + totalRam + " MB\\n" +
+                "Available RAM: " + availableRam + " MB\\n" +
+                "CPU Cores: " + cpuCores + "\\n" +
+                "Android: " + Build.VERSION.RELEASE + "\\n\\n" +
+                "RECOMMENDED SETTINGS\\n" +
+                "Minecraft RAM: " + recommendedRam + " MB\\n" +
+                "Resolution: " + resolution + "%\\n\\n" +
+                "Apply these settings?";
+
+        new AlertDialog.Builder(context)
+                .setTitle("A2X SMART OPTIMIZATION")
+                .setMessage(details)
+                .setNegativeButton("CANCEL", null)
+                .setPositiveButton("OPTIMIZE NOW", (dialog, which) -> {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putInt("allocation", recommendedRam)
+                            .putInt("resolutionRatio", resolution)
+                            .apply();
+
+                    LauncherPreferences.PREF_RAM_ALLOCATION = recommendedRam;
+                    LauncherPreferences.PREF_SCALE_FACTOR = resolution / 100f;
+
+                    new AlertDialog.Builder(context)
+                            .setTitle("OPTIMIZATION COMPLETE")
+                            .setMessage("A2X settings applied successfully!\\n\\nRestart the game to use the new settings.")
+                            .setPositiveButton("OK", null)
+                            .show();
+                })
+                .show();
     }
 
     private File getCurrentProfileDirectory() {
