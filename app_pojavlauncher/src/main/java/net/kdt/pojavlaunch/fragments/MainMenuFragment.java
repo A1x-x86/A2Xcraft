@@ -16,6 +16,9 @@ import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.animation.ObjectAnimator;
+import android.animation.AnimatorSet;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
@@ -65,6 +68,15 @@ public class MainMenuFragment extends Fragment {
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
+        Button aboutButton = view.findViewById(R.id.about_a2x_button);
+        aboutButton.setOnClickListener(v ->
+                new AlertDialog.Builder(requireContext())
+                        .setTitle("A2XCRAFT")
+                        .setMessage("YOUR WORLD. YOUR ADVENTURE.\\n\\nCreated by Asish\\n\\nBased on Amethyst / PojavLauncher.\\n\\nA2XCraft - Minecraft Java Launcher")
+                        .setPositiveButton("CLOSE", null)
+                        .show());
+
+        animateDashboard(view);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
         Button mOptimizationButton = view.findViewById(R.id.device_optimization_button);
@@ -117,6 +129,57 @@ public class MainMenuFragment extends Fragment {
         });
     }
 
+
+
+    private void animateDashboard(View root) {
+        int[] ids = {
+                R.id.custom_control_button,
+                R.id.modrinth_mods_button,
+                R.id.install_jar_button,
+                R.id.device_optimization_button,
+                R.id.open_files_button,
+                R.id.share_logs_button,
+                R.id.news_button,
+                R.id.discord_button,
+                R.id.about_a2x_button
+        };
+
+        for (int i = 0; i < ids.length; i++) {
+            View item = root.findViewById(ids[i]);
+            if (item == null) continue;
+
+            item.setAlpha(0f);
+            item.setTranslationY(24f);
+            item.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(i * 65L)
+                    .setDuration(450)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+
+            item.setOnTouchListener((v, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.animate().scaleX(0.97f).scaleY(0.97f)
+                            .setDuration(90).start();
+                } else if (event.getAction() == android.view.MotionEvent.ACTION_UP ||
+                        event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    v.animate().scaleX(1f).scaleY(1f)
+                            .setDuration(130).start();
+                }
+                return false;
+            });
+        }
+
+        View play = root.findViewById(R.id.play_button);
+        if (play != null) {
+            ObjectAnimator pulse = ObjectAnimator.ofFloat(play, "alpha", 1f, 0.78f, 1f);
+            pulse.setDuration(1800);
+            pulse.setRepeatCount(ObjectAnimator.INFINITE);
+            pulse.setInterpolator(new DecelerateInterpolator());
+            pulse.start();
+        }
+    }
 
     private void showA2XDeviceOptimization() {
         android.content.Context context = requireContext();

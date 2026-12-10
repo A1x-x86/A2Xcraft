@@ -167,6 +167,16 @@
                 android:textColor="@color/primary_text"/>
 
             <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/about_a2x_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/a2x_card"
+                android:text="   ABOUT A2XCRAFT"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/discord_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
