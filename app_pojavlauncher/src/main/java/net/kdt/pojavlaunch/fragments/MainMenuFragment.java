@@ -150,6 +150,8 @@ public class MainMenuFragment extends Fragment {
             resolution = Math.max(25, Math.min(100, resolution));
         }
 
+        final int recommendedResolution = resolution;
+
         String details =
                 "DEVICE ANALYSIS\\n\\n" +
                 "Total RAM: " + totalRam + " MB\\n" +
@@ -168,11 +170,11 @@ public class MainMenuFragment extends Fragment {
                 .setPositiveButton("OPTIMIZE NOW", (dialog, which) -> {
                     LauncherPreferences.DEFAULT_PREF.edit()
                             .putInt("allocation", recommendedRam)
-                            .putInt("resolutionRatio", resolution)
+                            .putInt("resolutionRatio", recommendedResolution)
                             .apply();
 
                     LauncherPreferences.PREF_RAM_ALLOCATION = recommendedRam;
-                    LauncherPreferences.PREF_SCALE_FACTOR = resolution / 100f;
+                    LauncherPreferences.PREF_SCALE_FACTOR = recommendedResolution / 100f;
 
                     new AlertDialog.Builder(context)
                             .setTitle("OPTIMIZATION COMPLETE")
