@@ -8,6 +8,8 @@ import net.kdt.pojavlaunch.*;
 import net.kdt.pojavlaunch.utils.FileUtils;
 
 import java.io.*;
+import java.util.UUID;
+import java.nio.charset.StandardCharsets;
 import com.google.gson.*;
 import android.graphics.Bitmap;
 import android.util.Base64;
@@ -92,6 +94,15 @@ public class MinecraftAccount {
             if (acc.msaRefreshToken == null) {
                 acc.msaRefreshToken = "0";
             }
+
+            // Generate the standard offline UUID for local profiles.
+            if (acc.isLocal() && "00000000-0000-0000-0000-000000000000".equals(acc.profileId)) {
+                acc.profileId = UUID.nameUUIDFromBytes(
+                    ("OfflinePlayer:" + acc.username).getBytes(StandardCharsets.UTF_8)
+                ).toString();
+                acc.save();
+            }
+
             return acc;
         } catch(NullPointerException | IOException | JsonSyntaxException e) {
             Log.e(MinecraftAccount.class.getName(), "Caught an exception while loading the profile",e);
