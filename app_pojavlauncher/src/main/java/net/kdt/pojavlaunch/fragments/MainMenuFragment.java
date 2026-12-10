@@ -9,6 +9,9 @@ import static net.kdt.pojavlaunch.Tools.runOnUiThread;
 import static net.kdt.pojavlaunch.Tools.shareLog;
 
 import android.app.Dialog;
+import android.animation.ValueAnimator;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -72,17 +75,50 @@ public class MainMenuFragment extends Fragment {
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
         mPlayButton.setOnClickListener(v -> {
-            if (Tools.hasMods("sodium") && !(LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false))) {
-                AlertDialog sodiumWarningDialog = new AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.sodium_warning_title)
-                        .setMessage(R.string.sodium_warning_message)
-                        .setNeutralButton(R.string.delete_sodium, (d,w)-> {
-                            Tools.deleteSodiumMods();
-                            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
-                        })
-                        .create();
-                sodiumWarningDialog.show();
-            } else ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+            mPlayButton.setEnabled(false);
+
+            ValueAnimator rgbGlow = ValueAnimator.ofArgb(
+                    Color.rgb(255, 40, 40),
+                    Color.rgb(255, 180, 30),
+                    Color.rgb(40, 255, 80),
+                    Color.rgb(30, 180, 255),
+                    Color.rgb(170, 50, 255),
+                    Color.rgb(255, 40, 40),
+                    getResources().getColor(R.color.a2x_dirt_brown)
+            );
+
+            rgbGlow.setDuration(1000);
+            rgbGlow.addUpdateListener(animation ->
+                    mPlayButton.setBackgroundTintList(
+                            ColorStateList.valueOf((Integer) animation.getAnimatedValue())
+                    )
+            );
+
+            rgbGlow.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    mPlayButton.setBackgroundTintList(ColorStateList.valueOf(
+                            getResources().getColor(R.color.a2x_dirt_brown)));
+                    mPlayButton.setEnabled(true);
+
+                    if (Tools.hasMods("sodium") &&
+                            !LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false)) {
+                        AlertDialog sodiumWarningDialog = new AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.sodium_warning_title)
+                                .setMessage(R.string.sodium_warning_message)
+                                .setNeutralButton(R.string.delete_sodium, (d,w)-> {
+                                    Tools.deleteSodiumMods();
+                                    ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+                                })
+                                .create();
+                        sodiumWarningDialog.show();
+                    } else {
+                        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+                    }
+                }
+            });
+
+            rgbGlow.start();
         });
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));

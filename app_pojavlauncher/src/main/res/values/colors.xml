@@ -3,7 +3,7 @@
     <color name="control_button_color">#4CC4C4C4</color>
     <color name="control_button_pressed_color">#4D000000</color>
 
-    <color name="minebutton_color">#54D66B</color>
+    <color name="minebutton_color">#79502D</color>
     <color name="background_app">#101A13</color>
     <color name="divider">@color/background_overlay</color>
     <color name="background_overlay">#344638</color>
@@ -12,4 +12,6 @@
 
     <color name="primary_text">#FFFFFF</color>
     <color name="secondary_text">#B7C9B9</color>
+    <color name="a2x_dirt_brown">#79502D</color>
+    <color name="a2x_dirt_dark">#50351F</color>
 </resources>
