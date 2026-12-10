@@ -56,6 +56,10 @@ public class MainMenuFragment extends Fragment {
         Button mDiscordButton = view.findViewById(R.id.discord_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
+        Button mModrinthModsButton = view.findViewById(R.id.modrinth_mods_button);
+        mModrinthModsButton.setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
+
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
         Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
 
