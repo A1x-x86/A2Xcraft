@@ -8,6 +8,7 @@ import static net.kdt.pojavlaunch.Tools.isOnline;
 
 import android.Manifest;
 import android.app.NotificationManager;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -51,6 +52,7 @@ import net.kdt.pojavlaunch.modloaders.modpacks.imagecache.IconCacheJanitor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 import net.kdt.pojavlaunch.services.ProgressServiceKeeper;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
@@ -130,6 +132,75 @@ public class LauncherActivity extends BaseActivity {
     private FragmentContainerView mFragmentView;
     private ImageButton mSettingsButton;
     private ProgressLayout mProgressLayout;
+
+    private ProgressDialog mA2XDownloadDialog;
+
+    private final ProgressListener mA2XDownloadProgressListener = new ProgressListener() {
+        @Override
+        public void onProgressStarted() {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+
+                if (mA2XDownloadDialog == null) {
+                    mA2XDownloadDialog = new ProgressDialog(LauncherActivity.this);
+                    mA2XDownloadDialog.setTitle("PLEASE WAIT");
+                    mA2XDownloadDialog.setMessage("Your game is Downloading");
+                    mA2XDownloadDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+                    mA2XDownloadDialog.setMax(100);
+                    mA2XDownloadDialog.setProgress(0);
+                    mA2XDownloadDialog.setCancelable(false);
+                }
+
+                if (!mA2XDownloadDialog.isShowing()) {
+                    mA2XDownloadDialog.show();
+                }
+            });
+        }
+
+        @Override
+        public void onProgressUpdated(int progress, int resid, Object... va) {
+            runOnUiThread(() -> {
+                if (mA2XDownloadDialog == null || isFinishing() || isDestroyed()) return;
+
+                if (!mA2XDownloadDialog.isShowing()) {
+                    mA2XDownloadDialog.show();
+                }
+
+                mA2XDownloadDialog.setProgress(Math.max(0, Math.min(100, progress)));
+
+                String details = "Your game is Downloading";
+
+                if (resid == R.string.newdl_downloading_game_files_size && va.length >= 3) {
+                    details = String.format(java.util.Locale.US,
+                            "Your game is Downloading\nDownloaded: %.2f MB / %.2f MB\nSpeed: %.2f MB/s",
+                            ((Number) va[0]).doubleValue(),
+                            ((Number) va[1]).doubleValue(),
+                            ((Number) va[2]).doubleValue());
+                } else if (resid == R.string.newdl_downloading_game_files && va.length >= 3) {
+                    details = String.format(java.util.Locale.US,
+                            "Your game is Downloading\nFiles: %s / %s\nSpeed: %.2f MB/s",
+                            va[0], va[1], ((Number) va[2]).doubleValue());
+                } else if (resid != -1) {
+                    details = getString(resid, va);
+                }
+
+                mA2XDownloadDialog.setMessage(details);
+            });
+        }
+
+        @Override
+        public void onProgressEnded() {
+            runOnUiThread(() -> {
+                if (mA2XDownloadDialog != null) {
+                    if (mA2XDownloadDialog.isShowing()) {
+                        mA2XDownloadDialog.dismiss();
+                    }
+                    mA2XDownloadDialog = null;
+                }
+            });
+        }
+    };
+
     private ProgressServiceKeeper mProgressServiceKeeper;
     private ModloaderInstallTracker mInstallTracker;
     private NotificationManager mNotificationManager;
@@ -326,6 +397,7 @@ public class LauncherActivity extends BaseActivity {
         );
         getWindow().setBackgroundDrawable(null);
         bindViews();
+        ProgressKeeper.addListener(ProgressLayout.DOWNLOAD_MINECRAFT, mA2XDownloadProgressListener);
         checkNotificationPermission();
         mNotificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
@@ -373,6 +445,9 @@ public class LauncherActivity extends BaseActivity {
     protected void onDestroy() {
         super.onDestroy();
         mProgressLayout.cleanUpObservers();
+        ProgressKeeper.removeListener(ProgressLayout.DOWNLOAD_MINECRAFT, mA2XDownloadProgressListener);
+        if (mA2XDownloadDialog != null && mA2XDownloadDialog.isShowing()) mA2XDownloadDialog.dismiss();
+        mA2XDownloadDialog = null;
         ProgressKeeper.removeTaskCountListener(mProgressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
