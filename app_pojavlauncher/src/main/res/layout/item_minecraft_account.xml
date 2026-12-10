@@ -5,7 +5,7 @@
     android:layout_height="@dimen/_52sdp"
     android:layout_width="match_parent"
     android:orientation="horizontal"
-    android:background="@color/a2x_dirt_brown">
+    android:background="#000000">
 
     <fr.spse.extended_view.ExtendedTextView
         android:id="@+id/account_item"
