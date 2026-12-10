@@ -7,6 +7,15 @@ import static net.kdt.pojavlaunch.Tools.hasNoOnlineProfileDialog;
 import static net.kdt.pojavlaunch.Tools.isOnline;
 
 import android.Manifest;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.view.ViewGroup;
+import android.graphics.Typeface;
+import android.graphics.RectF;
+import android.graphics.Paint;
+import android.graphics.Color;
+import android.graphics.Canvas;
+import android.animation.ValueAnimator;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -419,6 +428,7 @@ public class LauncherActivity extends BaseActivity {
         mProgressLayout.observe(ProgressLayout.INSTALL_MODPACK);
         mProgressLayout.observe(ProgressLayout.AUTHENTICATE_MICROSOFT);
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
+        showA2XTNTIntro();
     }
 
     @Override
@@ -455,6 +465,117 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
+    }
+
+
+    private void showA2XTNTIntro() {
+        FrameLayout content = findViewById(android.R.id.content);
+        A2XTNTIntro intro = new A2XTNTIntro(this);
+        content.addView(intro, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        intro.start();
+    }
+
+    private static class A2XTNTIntro extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float progress = 0f;
+        private ValueAnimator animator;
+
+        A2XTNTIntro(Context context) {
+            super(context);
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        void start() {
+            animator = ValueAnimator.ofFloat(0f, 1f);
+            animator.setDuration(2600);
+            animator.setInterpolator(new AccelerateDecelerateInterpolator());
+            animator.addUpdateListener(a -> {
+                progress = (float) a.getAnimatedValue();
+                invalidate();
+            });
+            animator.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    if (getParent() instanceof ViewGroup) {
+                        ((ViewGroup) getParent()).removeView(A2XTNTIntro.this);
+                    }
+                }
+            });
+            animator.start();
+        }
+
+        private void text(Canvas c, String value, float x, float y,
+                          float size, int color, boolean bold) {
+            paint.setColor(color);
+            paint.setTextSize(size);
+            paint.setTypeface(bold ? Typeface.create("sans-serif-black", Typeface.NORMAL)
+                                   : Typeface.create("sans-serif", Typeface.BOLD));
+            paint.setTextAlign(Paint.Align.CENTER);
+            c.drawText(value, x, y, paint);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            float w = getWidth(), h = getHeight();
+            float cx = w / 2f, cy = h / 2f;
+
+            c.drawColor(Color.rgb(12, 19, 14));
+
+            if (progress < 0.58f) {
+                float pulse = 1f + (float)Math.sin(progress * 35f) * 0.035f;
+                float size = Math.min(w, h) * 0.29f * pulse;
+                RectF box = new RectF(cx-size/2, cy-size/2, cx+size/2, cy+size/2);
+
+                paint.setColor(Color.rgb(190, 35, 25));
+                c.drawRoundRect(box, 12, 12, paint);
+
+                paint.setColor(Color.WHITE);
+                c.drawRect(box.left, cy-size*.20f, box.right, cy+size*.20f, paint);
+
+                text(c, "TNT", cx, cy+size*.11f, size*.32f,
+                        Color.BLACK, true);
+
+                paint.setColor(Color.rgb(255, 190, 30));
+                paint.setStrokeWidth(7);
+                paint.setStyle(Paint.Style.STROKE);
+                c.drawLine(cx, box.top, cx+size*.15f, box.top-size*.18f, paint);
+                paint.setStyle(Paint.Style.FILL);
+
+                float spark = (progress * 180f) % 360f;
+                paint.setColor(Color.YELLOW);
+                c.drawCircle(cx+size*.15f, box.top-size*.18f, 7+(spark%5), paint);
+
+                text(c, "GET READY!", cx, cy+size*.85f, size*.12f,
+                        Color.WHITE, true);
+            } else {
+                float blast = Math.min(1f, (progress-.58f)/.24f);
+                float radius = Math.max(w,h) * blast;
+
+                paint.setColor(Color.argb((int)(210*(1-blast)), 255, 210, 80));
+                c.drawCircle(cx, cy, radius, paint);
+
+                for (int i=0; i<18; i++) {
+                    double angle = i * Math.PI * 2 / 18;
+                    float distance = radius * (0.55f + (i%4)*0.12f);
+                    float px = cx + (float)Math.cos(angle)*distance;
+                    float py = cy + (float)Math.sin(angle)*distance;
+                    paint.setColor(i%2==0 ? Color.YELLOW : Color.rgb(255,100,35));
+                    c.drawCircle(px, py, Math.max(2, 9*(1-blast)+2), paint);
+                }
+
+                if (progress > 0.78f) {
+                    float alpha = Math.min(1f, (progress-.78f)/.18f);
+                    text(c, "A2XCRAFT", cx, cy, Math.min(w*.105f, 54),
+                            Color.argb((int)(255*alpha), 255,255,255), true);
+                    text(c, "YOUR WORLD. YOUR RULES.", cx, cy+42,
+                            15, Color.argb((int)(220*alpha), 180,210,185), true);
+                }
+            }
+        }
     }
 
     /** Custom implementation to feel more natural when a backstack isn't present */

@@ -7,7 +7,7 @@
     <color name="background_app">#101A13</color>
     <color name="divider">@color/background_overlay</color>
     <color name="background_overlay">#344638</color>
-    <color name="background_status_bar">#0B120D</color>
+    <color name="background_status_bar">#000000</color>
     <color name="background_bottom_bar">#1C2B20</color>
 
     <color name="primary_text">#FFFFFF</color>
