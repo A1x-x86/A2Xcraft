@@ -16,6 +16,7 @@ import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import android.animation.ObjectAnimator;
 import android.animation.AnimatorSet;
 import android.view.animation.DecelerateInterpolator;
@@ -33,6 +34,7 @@ import com.kdt.mcgui.mcVersionSpinner;
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.SwipeViewFlipper;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.modloaders.LWJGL3ifyUtils;
@@ -89,6 +91,61 @@ public class MainMenuFragment extends Fragment {
                         .setMessage("YOUR WORLD. YOUR ADVENTURE.\\n\\nCreated by Asish\\n\\nBased on Amethyst / PojavLauncher.\\n\\nA2XCraft - Minecraft Java Launcher")
                         .setPositiveButton("CLOSE", null)
                         .show());
+
+
+        SwipeViewFlipper flipper = view.findViewById(R.id.edition_flipper);
+        TextView editionIndicator = view.findViewById(R.id.edition_indicator);
+
+        flipper.setInAnimation(requireContext(), android.R.anim.slide_in_left);
+        flipper.setOutAnimation(requireContext(), android.R.anim.slide_out_right);
+
+        flipper.setOnSwipeListener(direction -> {
+            if (direction > 0 && flipper.getDisplayedChild() == 0) {
+                flipper.setInAnimation(requireContext(), android.R.anim.slide_in_left);
+                flipper.setOutAnimation(requireContext(), android.R.anim.slide_out_right);
+                flipper.setDisplayedChild(1);
+                editionIndicator.setText("○ JAVA     ● BEDROCK");
+            } else if (direction < 0 && flipper.getDisplayedChild() == 1) {
+                flipper.setInAnimation(requireContext(), android.R.anim.slide_in_left);
+                flipper.setOutAnimation(requireContext(), android.R.anim.slide_out_right);
+                flipper.setDisplayedChild(0);
+                editionIndicator.setText("● JAVA     ○ BEDROCK");
+            }
+        });
+
+        Button bedrockInstall = view.findViewById(R.id.bedrock_install_button);
+        Button bedrockPlay = view.findViewById(R.id.bedrock_play_page_button);
+        TextView bedrockStatus = view.findViewById(R.id.bedrock_status);
+
+        bedrockInstall.setOnClickListener(v -> {
+            Intent storeIntent = new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("market://details?id=com.mojang.minecraftpe"));
+            try {
+                startActivity(storeIntent);
+            } catch (Exception e) {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.mojang.minecraftpe")));
+            }
+        });
+
+        Runnable updateBedrockStatus = () -> {
+            boolean installed = requireContext().getPackageManager()
+                    .getLaunchIntentForPackage("com.mojang.minecraftpe") != null;
+            bedrockStatus.setText(installed
+                    ? "Minecraft Bedrock is installed!"
+                    : "Minecraft Bedrock is not installed.");
+            bedrockInstall.setVisibility(installed ? View.GONE : View.VISIBLE);
+            bedrockPlay.setEnabled(installed);
+        };
+
+        bedrockPlay.setOnClickListener(v -> {
+            Intent game = requireContext().getPackageManager()
+                    .getLaunchIntentForPackage("com.mojang.minecraftpe");
+            if (game != null) startActivity(game);
+            else Toast.makeText(requireContext(), "Install Minecraft Bedrock first.", Toast.LENGTH_LONG).show();
+        });
+
+        updateBedrockStatus.run();
 
         animateDashboard(view);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);

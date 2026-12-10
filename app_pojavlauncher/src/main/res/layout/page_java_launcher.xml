@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_menu_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="false"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/version_area">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="A2XCRAFT"
+                android:textColor="#54D66B"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOUR WORLD. YOUR ADVENTURE."
+                android:textColor="@color/secondary_text"
+                android:textSize="11sp"
+                android:letterSpacing="0.12"
+                android:layout_marginTop="3dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Welcome to A2X"
+                android:textColor="@color/primary_text"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginTop="30dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ready to enter your Minecraft world?"
+                android:textColor="@color/secondary_text"
+                android:textSize="13sp"
+                android:layout_marginTop="5dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOUR LAUNCHER"
+                android:textColor="#54D66B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginTop="30dp"
+                android:layout_marginBottom="8dp"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/custom_control_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@drawable/ic_menu_custom_controls"
+                android:text="   Custom Controls"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/modrinth_mods_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:text="   MODRINTH MODS"
+                android:textColor="@color/primary_text"
+                android:layout_marginTop="8dp"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/install_jar_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@drawable/ic_menu_install_jar"
+                android:text="   Install JAR / Mods"
+                android:textColor="@color/primary_text"
+                android:layout_marginTop="8dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="A2X SMART OPTIMIZATION"
+                android:textColor="#54D66B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginTop="25dp"
+                android:layout_marginBottom="8dp"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/device_optimization_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:text="   Optimize My Device"
+                android:textColor="@color/primary_text"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TOOLS"
+                android:textColor="#54D66B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginTop="25dp"
+                android:layout_marginBottom="8dp"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/open_files_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@drawable/ic_folder"
+                android:text="   Game Files"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/share_logs_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@android:drawable/ic_menu_share"
+                android:text="   Share Launcher Logs"
+                android:textColor="@color/primary_text"
+                android:layout_marginTop="8dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="COMMUNITY"
+                android:textColor="#54D66B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginTop="25dp"
+                android:layout_marginBottom="8dp"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/news_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@drawable/ic_menu_news"
+                android:text="   A2X News"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/about_a2x_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/a2x_card"
+                android:text="   ABOUT A2XCRAFT"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/bedrock_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/a2x_card"
+                android:text="   MINECRAFT BEDROCK EDITION"
+                android:textColor="@color/primary_text"/>
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/discord_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/a2x_card"
+                android:drawableStart="@drawable/ic_discord"
+                android:text="   Community"
+                android:textColor="@color/primary_text"
+                android:layout_marginTop="8dp"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/version_area"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:background="@color/background_bottom_bar"
+        app:layout_constraintBottom_toTopOf="@id/play_button">
+
+        <com.kdt.mcgui.mcVersionSpinner
+            android:id="@+id/mc_version_spinner"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:drawableEnd="@drawable/spinner_arrow"
+            app:drawableEndSize="@dimen/padding_heavy"
+            app:drawableStartIntegerScaling="true"
+            app:drawableStartSize="@dimen/_36sdp"
+            app:drawableEndPadding="@dimen/_1sdp"/>
+
+        <ImageButton
+            android:id="@+id/edit_profile_button"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:src="@drawable/ic_edit_profile"
+            android:contentDescription="Edit profile"/>
+
+    </LinearLayout>
+
+    <com.kdt.mcgui.MineButton
+        android:id="@+id/play_button"
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:layout_marginHorizontal="17dp"
+        android:layout_marginBottom="15dp"
+        android:text="PLAY"
+        android:textAllCaps="true"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

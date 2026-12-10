@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="@color/background_app">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="A2XCRAFT"
+        android:textColor="#54D66B"
+        android:textSize="30sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="BEDROCK EDITION"
+        android:textColor="@color/primary_text"
+        android:textSize="23sp"
+        android:textStyle="bold"
+        android:layout_marginTop="35dp"/>
+
+    <TextView
+        android:id="@+id/bedrock_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Minecraft Bedrock - Checking installation"
+        android:textColor="@color/secondary_text"
+        android:gravity="center"
+        android:layout_marginTop="18dp"/>
+
+    <Button
+        android:id="@+id/bedrock_install_button"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="INSTALL BEDROCK"
+        android:layout_marginTop="30dp"/>
+
+    <Button
+        android:id="@+id/bedrock_play_page_button"
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:text="PLAY BEDROCK"
+        android:layout_marginTop="12dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Swipe right for Java Edition"
+        android:textColor="@color/secondary_text"
+        android:layout_marginTop="35dp"/>
+</LinearLayout>
