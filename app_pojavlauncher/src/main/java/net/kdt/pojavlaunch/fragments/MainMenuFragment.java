@@ -60,6 +60,20 @@ public class MainMenuFragment extends Fragment {
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mModrinthModsButton = view.findViewById(R.id.modrinth_mods_button);
+        Button bedrockButton = view.findViewById(R.id.bedrock_button);
+        bedrockButton.setOnClickListener(v -> {
+            Intent intent = requireContext().getPackageManager()
+                    .getLaunchIntentForPackage("com.mojang.minecraftpe");
+
+            if (intent != null) {
+                startActivity(intent);
+            } else {
+                Toast.makeText(requireContext(),
+                        "Minecraft Bedrock is not installed or cannot be opened.",
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+
         mModrinthModsButton.setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
 
@@ -141,7 +155,8 @@ public class MainMenuFragment extends Fragment {
                 R.id.share_logs_button,
                 R.id.news_button,
                 R.id.discord_button,
-                R.id.about_a2x_button
+                R.id.about_a2x_button,
+                R.id.bedrock_button
         };
 
         for (int i = 0; i < ids.length; i++) {
